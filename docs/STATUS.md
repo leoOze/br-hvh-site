@@ -21,6 +21,8 @@ React apresenta as telas. Um Worker valida sessões e pedidos. O bot atual usa D
 
 ## Próximos passos
 
+A prioridade atual é a [fila permanente 1v1, 2v2 e 5v5](PROXIMA-ENTREGA.md). Essa especificação substitui a direção anterior de abrir um lobby por host para o fluxo normal. O trabalho de site e validação do servidor acompanha o bot.
+
 ### Frontend atualizado
 
 A marca BR hvh e o verde brasileiro predominante foram aplicados. O seletor React alterna entre 2v2 e 5v5, atualizando pool de mapas e quantidade de jogadores. A foto licenciada de Santo Antônio de Lisboa, Florianópolis, está incluída com atribuição no rodapé. A seleção é local; não cria partida real. Login, fila compartilhada e ranking continuam sem integração web.
@@ -29,11 +31,7 @@ A marca BR hvh e o verde brasileiro predominante foram aplicados. O seletor Reac
 
 Documentada área estilo fórum para anúncios de campeonatos, comentários, discussões e configurações compartilhadas, avaliando ligação com fórum/categoria e logs do Discord. Uploads, comentários e sincronização ainda não implementados; detalhes de moderação e permissões pendentes.
 
-1. Concluir identidade visual BR hvh e componentes do frontend.
-2. Implementar login Discord com sessão segura e API web autenticada.
-3. Conectar fila, confirmação e veto ao estado compartilhado.
-4. Validar 2v2 e 5v5 de ponta a ponta numa instalação de teste.
-5. Apresentar ranking e histórico reais; depois copa piloto 2v2.
+Após validar a fila permanente nos três modos, apresentar ranking e histórico reais e preparar a copa piloto 2v2.
 
 ## Limites da publicação
 
