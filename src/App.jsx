@@ -91,8 +91,30 @@ function Mascot() {
     <span className="mascot-letter mascot-left" aria-hidden="true">H</span>
     <span className="mascot-letter mascot-v" aria-hidden="true">v</span>
     <span className="mascot-letter mascot-right" aria-hidden="true">H</span>
-    <img src="/images/mascot-gold.png" alt="" width="192" height="224" />
+    <img src="/images/mascot-gold.png" alt="" width="384" height="576" />
   </div>
+}
+
+function Wordmark() {
+  return <svg className="wordmark" viewBox="0 0 132 34" aria-hidden="true">
+    <defs>
+      <clipPath id="brand-glyphs">
+        <text x="1" y="27" textLength="129" lengthAdjust="spacingAndGlyphs">BR HvH</text>
+      </clipPath>
+      <path id="brand-motto-path" d="M 64,12 Q 86,10 110,25" />
+    </defs>
+    <g clipPath="url(#brand-glyphs)">
+      <path fill="#35b76d" d="M0 0h132v34H0z" />
+      <path fill="#ffdd54" d="M-6 22 52 0h38l49 13-48 22H24z" />
+      <circle fill="#1356ad" cx="88" cy="21" r="20" />
+      <path fill="none" stroke="#fffbe6" strokeWidth="5.4" d="M64 11q23-2 46 13" />
+      <text className="wordmark-motto"><textPath href="#brand-motto-path" startOffset="20%">ORDEM E PROGRESSO</textPath></text>
+      <path fill="#fffbe6" d="m78 18 .6 1.1 1.3.2-.9.9.2 1.3-1.2-.6-1.1.6.2-1.3-.9-.9 1.3-.2zm15 9 .6 1.1 1.3.2-.9.9.2 1.3-1.2-.6-1.1.6.2-1.3-.9-.9 1.3-.2zm-8-4 .5.8 1 .1-.7.7.2 1-.9-.5-.8.5.1-1-.7-.7 1-.1zm8-20 .6.9 1.1.2-.8.7.2 1.1-.9-.5-1 .5.2-1.1-.8-.7 1.1-.2z" />
+      <circle fill="#fffbe6" cx="100" cy="23" r=".9" />
+      <circle fill="#fffbe6" cx="79" cy="25" r=".7" />
+    </g>
+    <text x="1" y="27" textLength="129" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#f7efb0" strokeWidth=".65">BR HvH</text>
+  </svg>
 }
 
 function MapPool({ maps, match, mode }) {
@@ -273,7 +295,7 @@ export default function App() {
     }}>Ir para o conteúdo</a>
     <div className="stadium-background" aria-hidden="true" />
     <header className="site-header"><div className="shell header-inner">
-      <a className="brand" href="#lobby"><span>BR <em>HvH</em></span></a>
+      <a className="brand" href="#lobby" aria-label="BR HvH"><Wordmark /></a>
       {allowed && <nav aria-label="Navegação principal">{Object.entries(pages).map(([id, name]) => <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>{name}</a>)}</nav>}
       <div className="account">
         {user ? <><a href="#perfil" className="account-link"><Avatar user={user} /><span>{user.globalName || user.username}</span></a><button className="button quiet" disabled={busy} onClick={logout}>Sair</button></> : session.data && <a className="button secondary header-login" href="/auth/discord">Entrar com Discord</a>}

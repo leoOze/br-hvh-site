@@ -8,20 +8,22 @@ body { min-width:0; background:radial-gradient(ellipse at 76% 0%, #15291e 0%, va
 .stadium-background { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
 .stadium-background::before {
   content:""; position:absolute; inset:0;
-  background:url('/images/brasil-campeao.png') left 20% / auto 100vh no-repeat,
-    url('/images/brasil-campeao.png') right 23% / auto 100vh no-repeat;
-  opacity:.56; filter:saturate(.78) contrast(1.12);
-  mask-image:linear-gradient(to right,#000,transparent 39%,transparent 67%,#000);
+  background:url('/images/brasil-campeao.png') left top / auto max(760px,100vh) no-repeat,
+    url('/images/brasil-campeao.png') right top / auto max(760px,100vh) no-repeat;
+  opacity:.94; filter:saturate(1.05) contrast(1.06);
+  mask-image:linear-gradient(90deg,#000 0%,#000 16%,transparent 44%,transparent 56%,#000 84%,#000 100%);
 }
 .stadium-background::after {
   content:""; position:absolute; inset:0;
-  background:linear-gradient(180deg,transparent 12%,#0b100f28 42%,var(--bg) 98%);
+  background:linear-gradient(180deg,transparent 34%,#0b100f24 63%,var(--bg) 100%);
 }
 .shell { width:min(100% - 48px, 1200px); margin-inline:auto; }
 .site-header { background:#0b100ff2; border-bottom:1px solid var(--edge); }
 .header-inner { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:36px; min-height:72px; }
 .brand { display:flex; align-items:center; gap:10px; white-space:nowrap; font-size:1.2rem; font-weight:850; letter-spacing:-.04em; }
-.brand em { font-style:normal; color:var(--accent); }
+.wordmark { width:132px; height:34px; display:block; overflow:visible; filter:drop-shadow(0 1px 1px #040e09); }
+.wordmark text { font:950 27px 'Arial Black',Arial,sans-serif; }
+.wordmark .wordmark-motto { font:900 2.45px Arial,sans-serif; fill:#09562c; letter-spacing:.075px; }
 nav { display:flex; align-items:center; gap:6px; }
 nav a { color:var(--muted); font-size:.88rem; font-weight:650; padding:10px 12px; border-radius:8px; white-space:nowrap; }
 nav a:hover, nav a[aria-current] { background:#1b2822; color:var(--ink); }
@@ -48,7 +50,7 @@ button:disabled { opacity:.55; cursor:default; }
 .lobby-heading {
   min-height:200px; padding:24px clamp(16px,4vw,42px); position:relative; align-items:center;
   justify-content:space-between; gap:8px; border:1px solid #415440; border-radius:var(--radius);
-  background:radial-gradient(ellipse at 77% 108%,#44532b70,transparent 50%),linear-gradient(115deg,#0b1913,#10291f95);
+  background:radial-gradient(ellipse at 77% 108%,#44532b48,transparent 50%),linear-gradient(105deg,#0b1913e8 35%,#10291f58 80%,#10291f40);
 }
 .mascot { position:relative; flex:none; isolation:isolate; width:208px; height:176px; margin:-15px 6% -8px 0; perspective:500px; }
 .mascot img {
@@ -161,7 +163,8 @@ th { font-size:.72rem; color:var(--muted); }
   .mascot { width:110px; height:102px; margin:0; }
   .mascot-letter { font-size:35px; }
   .mascot-br,.mascot-v { font-size:21px; }
-  .stadium-background::before { opacity:.29; background-size:auto 76vh; }
+  .stadium-background::before { opacity:.72; background-size:auto 76vh; }
+  .wordmark { width:106px; height:auto; }
   .lobby-layout { grid-template-columns:1fr; gap:12px; }
   .queue-panel,.data-panel { padding:13px; }
   .status-chip { font-size:.64rem; padding:5px 7px; }
