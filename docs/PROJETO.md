@@ -35,3 +35,7 @@ Compartilhamento de arquivos foi citado, incluindo configurações e binários d
 Planejar cadastro de clãs e campeonatos entre clãs, como evolução posterior ao fluxo de partidas e torneios iniciais. Pedido registrado pelo usuário durante a conversa de 5 de dezembro de 2026. Não implementar nesta etapa. Regras de liderança, convite de membros, escalação, substituição, identidade visual e ranking de clãs ainda não foram definidas; não presumir comportamento.
 
 Torneios brasileiros, começando com copa 2v2 pequena: inscrição de dupla, convite, presença, chaveamento, veto e avanço por resultado. Datas, formatos, prêmio e ausências ainda a definir. Nada disso está implementado neste frontend.
+
+### Tutoriais de mapas no YouTube
+
+O usuário pretende criar minitutoriais no YouTube explicando como jogar cada mapa. A preparação será estudar partidas de jogadores estrangeiros e transformar as observações em vídeos explicativos para a comunidade. Formato, duração, calendário e lista inicial de mapas ainda serão definidos; não é uma funcionalidade do site nesta fase.

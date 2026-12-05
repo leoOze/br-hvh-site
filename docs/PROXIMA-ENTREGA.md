@@ -10,10 +10,10 @@
 
 ## To-do em ordem
 
-- [ ] **Bot e estado compartilhado.** Implementar entrada e saída, ordem persistente e formação automática por modo. Garantir uma entrada por pessoa em cada fila e seleção sem duplicidade quando chegam pedidos simultâneos. Expor o fluxo pelo painel permanente no Discord.
+- [x] **Bot e estado no Discord.** Painéis permanentes de 1v1, 2v2 e 5v5 publicados nos canais de host; botões de entrada/saída, status privado de busca e criação automática pela ordem da fila. As filas continuam recebendo jogadores enquanto uma partida usa o servidor.
 - [ ] **Site em paralelo.** Integrar login Discord e ações de entrada e saída pela API autenticada. Mostrar modo, posição e estado da fila. Reforçar o verde brasileiro nos painéis e substituir os símbolos genéricos por imagens autorizadas dos mapas correspondentes, incluindo Dust2 e Inferno.
 - [ ] **Servidor CS2.** Validar a disponibilidade e a configuração dos modos e mapas no ambiente de teste. Exercitar a ponte MatchZy com os SteamIDs vinculados, times, veto, carregamento do mapa e devolução do resultado.
-- [ ] **Teste integrado.** Validar o fluxo nos três modos com contas SteamID64 vinculadas e verificar o caso de rotação abaixo. Confirmar que entrar pelo Discord aparece no site e vice-versa. Repetir cliques e testar reinício do serviço para verificar que posição e vagas continuam corretas.
+- [ ] **Teste integrado.** Fazer partidas reais nos três modos com contas SteamID64 vinculadas e verificar o caso de rotação abaixo. A integração do site ainda não existe; confirmar futuramente que entrar pelo Discord aparece no site e vice-versa. Repetir cliques e testar reinício do serviço para verificar que posição e vagas continuam corretas.
 
 ## Caso de aceitação — rotação no 5v5
 
