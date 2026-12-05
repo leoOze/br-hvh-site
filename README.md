@@ -12,11 +12,11 @@ O servidor local informa o endereço para abrir no navegador. O build fica em di
 
 ## Implementado
 
-Interface de lobby, navegação para ranking/partidas/perfil, exibição do pool para veto e opção undercover. Estados ainda sem integração apresentam aviso ou tela vazia; não há jogadores ou resultados fictícios apresentados como reais.
+Interface BR hvh em verde, seletor local 2v2/5v5, navegação para ranking/partidas/perfil, pool por modo para veto, foto licenciada de Florianópolis e opção undercover. Estados ainda sem integração apresentam aviso ou tela vazia; não há jogadores ou resultados fictícios apresentados como reais.
 
 ## Em desenvolvimento
 
-A identidade final é BR hvh, verde predominante, pouco amarelo e fotos de Florianópolis. O código visual inicial ainda usa laranja e precisa receber essa revisão. Modos 2v2/5v5, login Discord, fila compartilhada, veto multiplayer, ranking real e torneios não estão integrados ao frontend.
+A identidade BR hvh e os modos locais 2v2/5v5 foram aplicados. Login Discord, fila compartilhada, veto multiplayer, ranking real e torneios ainda não estão integrados ao frontend. Fórum e clãs permanecem no planejamento.
 
 ## Hospedagem
 
@@ -36,3 +36,7 @@ Leia [arquitetura](docs/ARCHITECTURE.md), [produto](docs/PROJETO.md), [conceito]
 - [Bot do Discord](https://github.com/leoOze/br-hvh-discord-bot)
 - [Site React](https://github.com/leoOze/br-hvh-site)
 - [Servidor CS2](https://github.com/leoOze/br-hvh-cs2-server)
+
+## Imagem
+
+Fotografia de HelenCampos, CC BY-SA 4.0. Fonte, licença e forma de exibição em [atribuição](public/images/ATTRIBUTION.md). A licença da imagem é independente da licença MIT do código.

@@ -8,6 +8,10 @@ Nome BR hvh. Preto e verde brasileiro, pouco amarelo e fotografias de Florianóp
 
 ## Conta e classificação
 
+### Informação opcional sobre software de jogo
+
+O usuário perguntou se o servidor pode identificar automaticamente o software/cheat usado e exibir no perfil. Não há detector validado neste projeto. Não inferir identidade de software a partir de cadência, configuração ou comportamento, nem apresentar autodeclaração como detecção. Alternativa proposta: campo opcional escolhido pelo próprio jogador e identificado como informação declarada. Não implementar detecção, coleta no computador ou selo de verificação nesta etapa.
+
 Identidade Discord ligada a múltiplos SteamIDs. Alternativas permitidas; até 30 contas é a direção solicitada, ainda a aplicar como regra explícita. Undercover secundário, sem eliminar identidade interna de moderação. Ranking novo sem histórico importado; não fixar administradores em posições artificiais. Definir valor inicial e fórmula antes de abrir uma temporada.
 
 ## Estatísticas
@@ -19,6 +23,12 @@ Perfil, vitórias/derrotas, K/D, ADR, headshots e desempenho por mapa conforme o
 Regras competitivas precisam estar públicas. Avaliar limites de requisições, autenticação, restrições por IP/VPN e recursos de contestação antes de implementar. Não presumir que proteção web protege o IP do jogo contra DDoS.
 
 ## Escopo futuro
+
+### Comunidade, anúncios e configurações
+
+O usuário pediu uma área de comunidade em estilo fórum: notícias/anúncios, publicações de campeonatos com comentários, discussões e compartilhamento de configurações para ajudar quem chega ao competitivo. Avaliar integração com canal de fórum/categoria no Discord e canal de logs; estrutura e sincronização exatas ainda não definidas.
+
+Compartilhamento de arquivos foi citado, incluindo configurações e binários de ferramentas de jogo. Antes de habilitar uploads, definir autoria/licença, moderação, tipos permitidos, limites e tratamento de arquivos não confiáveis. Não executar arquivos enviados nem apresentar downloads de terceiros como verificados. Não implementar distribuição de arquivos nesta etapa.
 
 ### Clãs e competição entre comunidades
 
