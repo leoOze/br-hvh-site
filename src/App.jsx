@@ -1,147 +1,244 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import ModeSelector from './components/ModeSelector'
 import { gameModes } from './data/modes'
 
-const modeNames = { '2v2': 2, '5v5': 5 }
-const labels = { Lobby: 'LOBBY COMPETITIVO', Ranking: 'RANKING', Partidas: 'PARTIDAS', 'Meu perfil': 'MEU PERFIL' }
+const modes = { '5v5': 5, '2v2': 2 }
+const pages = { lobby: 'Lobby', ranking: 'Ranking', partidas: 'Partidas', perfil: 'Meu perfil' }
+const stages = { vote: 'Votação de capitães', draft: 'Escolha dos times', veto: 'Veto de mapas', assigned: 'Servidor designado', live: 'Em jogo' }
+const number = new Intl.NumberFormat('pt-BR')
+const readPage = () => Object.hasOwn(pages, location.hash.slice(1)) ? location.hash.slice(1) : 'lobby'
 
 async function api(path, options) {
-  const response = await fetch(path, { credentials: 'same-origin', cache: 'no-store', ...options })
+  const response = await fetch(path, { cache: 'no-store', ...options })
   const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.error || 'Não consegui carregar esses dados agora.')
+  if (!response.ok) throw new Error(data.error || 'Não foi possível carregar os dados.')
   return data
 }
 
-function avatarUrl(user) {
-  if (!user?.avatar) return null
-  return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`
+function useResource(path, interval, revision) {
+  const [result, setResult] = useState(null)
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    if (!path) return
+    const controller = new AbortController()
+    let timer
+    async function load() {
+      try {
+        const data = await api(path, { signal: controller.signal })
+        if (!controller.signal.aborted) setResult({ path, data, receivedAt: Date.now() })
+      } catch (error) {
+        if (!controller.signal.aborted) setResult(current => ({ path, data: current?.path === path ? current.data : null, error: error.message }))
+      } finally {
+        if (interval && !controller.signal.aborted) timer = setTimeout(load, interval)
+      }
+    }
+    load()
+    return () => { controller.abort(); clearTimeout(timer) }
+  }, [path, interval, revision, attempt])
+  const current = result?.path === path ? result : null
+  return { ...current, retry: () => setAttempt(value => value + 1),
+    setData: data => setResult({ path, data, receivedAt: Date.now() }) }
 }
 
-export default function App() {
-  const [mode, setMode] = useState('5v5')
-  const [page, setPage] = useState('Lobby')
-  const [user, setUser] = useState(null)
-  const [state, setState] = useState(null)
-  const [profile, setProfile] = useState(null)
-  const [notice, setNotice] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [loaded, setLoaded] = useState(false)
+function Avatar({ user, className = '' }) {
+  const name = user?.globalName || user?.username || 'Jogador'
+  return user?.avatar
+    ? <img className={`avatar ${className}`} src={`https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`} alt="" />
+    : <span aria-hidden="true" className={`avatar ${className}`}>{name.slice(0, 1).toUpperCase()}</span>
+}
 
-  const refresh = useCallback(async () => {
-    try {
-      const next = await api(`/api/state?mode=${modeNames[mode]}`)
-      setState(next)
-      setError('')
-    } catch (issue) {
-      setError(issue.message)
-    } finally {
-      setLoaded(true)
-    }
-  }, [mode])
+function Login() {
+  return <a className="button primary" href="/auth/discord">Entrar com Discord <span aria-hidden="true">↗</span></a>
+}
 
-  const refreshProfile = useCallback(async () => {
-    if (!user) { setProfile(null); return }
-    try { setProfile(await api('/api/profile')) }
-    catch (issue) { setError(issue.message) }
-  }, [user])
-
-  useEffect(() => {
-    api('/api/session').then(({ user: current }) => setUser(current)).catch(() => setUser(null))
-    const auth = new URLSearchParams(location.search).get('auth')
-    if (auth === 'expired') setNotice('O login expirou. Tente entrar com o Discord de novo.')
-    if (auth === 'failed') setNotice('O Discord não concluiu o login. Confira a URL de retorno do aplicativo.')
-    if (auth) history.replaceState(null, '', location.pathname)
-  }, [])
-
-  useEffect(() => { refresh() }, [refresh])
-  useEffect(() => {
-    const timer = setInterval(refresh, 30000)
-    return () => clearInterval(timer)
-  }, [refresh])
-  useEffect(() => { if (page === 'Meu perfil') refreshProfile() }, [page, refreshProfile])
-
-  const searching = Boolean(state?.queue?.position)
-  const queueAction = async action => {
-    if (!user) { location.href = '/auth/discord'; return }
-    setBusy(true); setNotice('')
-    try {
-      const result = await api('/api/queue', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: modeNames[mode], action }),
-      })
-      if (result.match) setNotice('Time completo. O bot publicou a partida no Discord para começar os capitães e o veto.')
-      else if (action === 'pull') setNotice(`Você entrou na busca ${mode}. Sua posição: ${result.position}.`)
-      else setNotice(`Você saiu da busca ${mode}.`)
-      await refresh()
-    } catch (issue) { setError(issue.message) }
-    finally { setBusy(false) }
-  }
-
-  const logout = async () => {
-    try {
-      await api('/api/logout', { method: 'POST' })
-      setUser(null); setProfile(null); setNotice('Você saiu da sua conta.')
-    } catch (issue) { setError(issue.message) }
-  }
-
-  const players = state?.queue?.players ?? []
-  const rows = state?.players ?? []
-  const maps = gameModes[mode].maps
-  const serverSeen = state?.server?.seenAt && Date.now() - state.server.seenAt < 90000
-
-  return <div className="shell">
-    <div className="utility"><span>COUNTER-STRIKE · COMUNIDADE BRASILEIRA</span><span>BR / PT-BR</span></div>
-    <header>
-      <a className="brand" href="#inicio" onClick={() => setPage('Lobby')}><b className="mark">BR</b><span>BR hvh<small>COMPETITIVO</small></span></a>
-      <p className="motto">O jogo mudou.<br/><strong>A resenha continua.</strong></p>
-      {user ? <div className="account"><span className="account-name">{user.globalName || user.username}</span><button onClick={logout}>Sair</button></div>
-        : <a className="login" href="/auth/discord">Entrar com Discord</a>}
-    </header>
-    <nav aria-label="Navegação principal">{Object.keys(labels).map(item => <button key={item} aria-current={page === item ? 'page' : undefined} className={page === item ? 'active' : ''} onClick={() => { setPage(item); setNotice(''); setError('') }}>{item}</button>)}<span>{mode.toUpperCase()} · BRASIL</span></nav>
-    <main>
-      <div className="heading"><div><span className="eyebrow">SEM COMPLICAÇÃO. SÓ COUNTER-STRIKE.</span><h1>{labels[page]}</h1></div><span className="badge">BRASIL · COMPETITIVO</span></div>
-      {notice && <div role="status" className="notice">{notice}<button aria-label="Fechar aviso" onClick={() => setNotice('')}>×</button></div>}
-      {error && <div role="alert" className="notice error-notice">{error}<button aria-label="Fechar erro" onClick={() => setError('')}>×</button></div>}
-
-      {page === 'Lobby' && <div className="columns"><div>
-        <section className="panel">
-          <div className="title"><h2>Encontre uma partida</h2><span className="brazil-label"><span className="brazil-flag" aria-hidden="true"/>BRASIL</span></div>
-          <ModeSelector value={mode} onChange={value => { setMode(value); setNotice('') }}/>
-          <div className="banner"><div><span className="eyebrow">MODO DE JOGO</span><h2>{mode === '5v5' ? 'Cinco contra cinco.' : 'Sua dupla. Seu jogo.'}</h2><p>Entre na busca. O sistema puxa o time quando fechar.<br/>Capitães e veto começam no Discord.</p></div><div className="stamp">{mode}<small>COMPETITIVO</small></div></div>
-          <div className="details"><div><small>FORMATO</small><strong>{gameModes[mode].players} jogadores</strong></div><div><small>RATING</small><strong>Não influencia a fila</strong></div><div><small>IDENTIDADE</small><strong>Discord</strong></div></div>
-          <div className="action"><div className="search-state"><strong>{state?.queue?.count ?? 0}</strong><span>buscando agora</span>{searching && <small>Você está em {state.queue.position}º</small>}</div>
-            <button className="primary" disabled={busy || !loaded} onClick={() => queueAction(searching ? 'leave' : 'pull')}>{busy ? 'Aguarde…' : searching ? 'Sair da busca' : 'Puxar'}</button>
-            <p>{user ? `Logado como ${user.globalName || user.username}.` : 'Entre com Discord para entrar na busca. Você precisa vincular o SteamID64 no bot.'}</p>
-          </div>
-        </section>
-        <section className="panel"><div className="title"><h2>Mapas do modo</h2><span>VETO NO DISCORD</span></div><p className="map-note">O mapa será definido pelos capitães depois que o time for formado.</p><div className="maps">{maps.map((map, i) => <div key={map} className={`map tone-${i % 3}`}><strong>{map}</strong></div>)}</div></section>
-      </div><aside>
-        <section className="panel"><div className="title"><h2>{user ? 'Seu perfil' : 'Sua conta'}</h2></div><div className="identity">
-          {user && avatarUrl(user) ? <img className="avatar" src={avatarUrl(user)} alt=""/> : <div className="avatar">{user ? (user.globalName || user.username).slice(0, 1).toUpperCase() : '?'}</div>}
-          <strong>{user ? (user.globalName || user.username) : 'Uma conta Discord'}</strong><p>{user ? 'Seu rating e sua fila são os mesmos do bot.' : 'Entre para buscar partidas e acompanhar seu rating.'}</p>
-          {user ? <button onClick={() => setPage('Meu perfil')}>Ver perfil</button> : <a className="secondary-link" href="/auth/discord">Conectar Discord</a>}
-        </div></section>
-        <section className="panel"><div className="title"><h2>Quem está buscando</h2><span>{state?.queue?.count ?? 0} / {gameModes[mode].players}</span></div>
-          <ol className="queue-list">{players.map(player => <li key={player.id}>{player.name}{user?.id === player.id && <span>você</span>}</li>)}{!players.length && <li className="muted-row">Ninguém na busca por enquanto.</li>}</ol>
-        </section>
-        <section className="panel server"><div className="title"><h2>Servidor</h2></div><strong>BR hvh · Brasil</strong><p className={serverSeen ? 'server-ready' : ''}>{serverSeen ? 'Conectado ao MatchZy' : 'Aguardando sinal do servidor'}</p><div>Jogadores <span>{state?.server?.connectedPlayers ?? 0}</span></div></section>
-      </aside></div>}
-
-      {page === 'Ranking' && <section className="panel data-panel"><div className="title"><h2>Ranking {mode}</h2><span>Rating novo · começa em 1000</span></div><ModeSelector value={mode} onChange={setMode}/>{rows.length ? <div className="table-wrap"><table><thead><tr><th>#</th><th>Jogador</th><th>Rating</th><th>Vitórias</th><th>Derrotas</th></tr></thead><tbody>{rows.map((row, index) => <tr key={row.id}><td>{index + 1}</td><td>{row.name}{user?.id === row.id && <small> você</small>}</td><td className="rating-value">{row.elo}</td><td>{row.wins}</td><td>{row.losses}</td></tr>)}</tbody></table></div> : <div className="empty-state"><h2>Nenhum resultado ainda.</h2><p>O ranking BR hvh começa zerado. Cada partida concluída atualiza o mesmo rating no site e no Discord.</p></div>}</section>}
-
-      {page === 'Partidas' && <section className="panel data-panel"><div className="title"><h2>Partidas recentes</h2><span>{mode}</span></div>{user ? <MatchHistory profile={profile} onLoad={refreshProfile}/> : <div className="empty-state"><h2>Entre com Discord para ver seu histórico.</h2><a className="secondary-link" href="/auth/discord">Entrar com Discord</a></div>}</section>}
-
-      {page === 'Meu perfil' && <section className="panel data-panel"><div className="title"><h2>Seu perfil</h2><span>Discord · rating BR hvh</span></div>{user ? <><div className="profile-head">{avatarUrl(user) ? <img className="avatar" src={avatarUrl(user)} alt=""/> : <div className="avatar">{(user.globalName || user.username).slice(0,1).toUpperCase()}</div>}<div><h2>{profile?.name || user.globalName || user.username}</h2><p>SteamID64 deve ser vinculado pelo comando /steam no Discord.</p></div></div><div className="rating-cards">{['2v2', '5v5'].map(name => { const value = profile?.ratings?.[modeNames[name]] ?? { elo: 1000, wins: 0, losses: 0 }; return <article key={name}><span>{name}</span><strong>{value.elo}</strong><small>{value.wins}V · {value.losses}D</small></article> })}</div><MatchHistory profile={profile} onLoad={refreshProfile}/></> : <div className="empty-state"><h2>Entre com Discord para abrir seu perfil.</h2><a className="secondary-link" href="/auth/discord">Entrar com Discord</a></div>}</section>}
-    </main>
-    <footer><span>BR hvh · Feito para o competitivo brasileiro</span><span>Florianópolis · <a href="https://commons.wikimedia.org/wiki/File:P%C3%B4r-do-Sol_em_Santo_Antonio_de_Lisboa_-_Santa_Catarina_-_Brasil.jpg" target="_blank" rel="noreferrer">Foto: HelenCampos</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></span></footer>
+function Feedback({ children, error = false, retry }) {
+  return <div className={`feedback ${error ? 'feedback-error' : ''}`} role={error ? 'alert' : 'status'}>
+    <span>{children}</span>{retry && <button className="button quiet" onClick={retry}>Tentar de novo</button>}
   </div>
 }
 
-function MatchHistory({ profile, onLoad }) {
-  useEffect(() => { if (!profile) onLoad() }, [profile, onLoad])
-  const matches = profile?.matches ?? []
-  if (!matches.length) return <div className="empty-state"><h2>Sem partidas registradas.</h2><p>Seu histórico aparece aqui depois da primeira partida concluída.</p></div>
-  return <div className="table-wrap"><table><thead><tr><th>Resultado</th><th>Modo</th><th>Mapa</th><th>Placar</th></tr></thead><tbody>{matches.map(match => <tr key={`${match.mode}-${match.number}`}><td>{match.won ? 'Vitória' : 'Derrota'}</td><td>{match.mode}v{match.mode}</td><td>{match.map || '—'}</td><td>{match.score || '—'}</td></tr>)}</tbody></table></div>
+function Empty({ title, children }) {
+  return <div className="empty-state"><h2>{title}</h2>{children}</div>
+}
+
+function outcome(count, singular, plural) {
+  return `${count} ${count === 1 ? singular : plural}`
+}
+
+function Lobby({ mode, setMode, resource, session, onQueue, busy, notice }) {
+  const { data, error, retry } = resource
+  const { players: capacity, maps } = gameModes[mode]
+  const queue = data?.queue
+  const players = queue?.players ?? []
+  const position = queue?.position || 0
+  const vacancies = Math.max(0, capacity - (queue?.count ?? 0))
+  const match = data?.match
+  const serverOnline = data?.server?.seenAt && resource.receivedAt - data.server.seenAt < 90000
+  const filled = Boolean(queue?.configured && vacancies === 0)
+  const status = error ? 'Dados desatualizados' : !queue ? 'Carregando fila…' : !queue.configured ? 'Fila indisponível' : filled ? 'Fila completa' : 'Fila aberta'
+  const user = session.data?.user
+
+  return <div className="lobby-layout">
+    <section className="panel queue-panel" aria-labelledby="queue-title">
+      <div className="panel-header">
+        <div><h2 id="queue-title">Fila competitiva</h2><p>Online no Brasil · seleção por ordem de chegada</p></div>
+        <span className={`status-chip ${queue?.configured && !error ? 'positive' : ''}`}><i />{status}</span>
+      </div>
+      <ModeSelector value={mode} onChange={setMode} disabled={busy} />
+      <div className="queue-action">
+        <div className="queue-count">
+          <strong>{queue?.configured ? queue.count : '—'}</strong>
+          <div><b>buscando</b><small>{queue?.configured ? (filled ? 'Aguardando formação da partida' : `${vacancies} ${vacancies === 1 ? 'vaga livre' : 'vagas livres'}`) : `${capacity} vagas por partida`}</small></div>
+        </div>
+        {session.error ? <button className="button secondary" onClick={session.retry}>Recarregar sessão</button>
+          : !session.data ? <button className="button primary" disabled>Carregando…</button>
+          : user ? <button className={`button ${position ? 'secondary' : 'primary'} queue-button`} disabled={busy || !queue?.configured || Boolean(error) || (!position && data?.steamLinked === false)} onClick={() => onQueue(position ? 'leave' : 'pull')}>
+            {busy ? 'Aguarde…' : position ? 'Sair da busca' : 'Puxar'}<span aria-hidden="true">{position ? '×' : '→'}</span>
+          </button> : <Login />}
+      </div>
+      {notice && <Feedback error={notice.error}>{notice.text}</Feedback>}
+      {error && <Feedback error retry={retry}>{data ? 'Mostrando a última fila carregada.' : error}</Feedback>}
+      {user && data?.steamLinked === false && !position && <Feedback>Vincule e selecione seu SteamID64 com <code>/steam</code> no Discord para puxar.</Feedback>}
+      {position > 0 && !error && <p className="position">Você está em <strong>{position}º</strong> na fila.</p>}
+      {match && <div className="match-callout"><div><b>Partida #{match.number}</b><p>{stages[match.stage] || 'Em preparação'}{match.map ? ` · ${match.map}` : ''}</p></div>{match.url && <a className="button secondary" href={match.url} target="_blank" rel="noreferrer">Abrir no Discord ↗</a>}</div>}
+      {queue?.configured && <>
+        <div className="seats-header"><h3>Vagas da próxima partida</h3><span>{Math.min(players.length, capacity)} / {capacity} ocupadas</span></div>
+        <ol className="seats">
+          {Array.from({ length: capacity }, (_, index) => {
+            const player = players[index]
+            const isYou = player?.id === user?.id && Boolean(player)
+            return <li key={index} className={`${player ? 'occupied' : 'vacant'} ${isYou ? 'you' : ''}`}><span className="seat-number">{String(index + 1).padStart(2, '0')}</span><span className="seat-name" title={player?.name}>{player?.name ?? 'Vaga livre'}</span>{isYou && <small>Você</small>}</li>
+          })}
+        </ol>
+        {players.length > capacity && <details className="waitlist"><summary>Mais {players.length - capacity} na fila</summary><ol start={capacity + 1}>{players.slice(capacity).map(player => <li key={player.id}>{player.name}{player.id === user?.id ? ' (você)' : ''}</li>)}</ol></details>}
+      </>}
+    </section>
+    <aside className="lobby-aside" aria-label="Informações da partida">
+      <section className="panel side-panel"><h2>Servidor <span className="region">BR</span></h2>
+        <p className={`server-state ${serverOnline && !error ? 'positive' : ''}`}><i />{error || !data ? 'Status indisponível' : serverOnline ? 'Conectado ao MatchZy' : 'Aguardando sinal'}</p>
+        {serverOnline && !error && <p className="server-players"><span>Jogadores no servidor</span><strong>{data.server.connectedPlayers}</strong></p>}
+      </section>
+      <section className="panel side-panel"><h2>Da fila ao servidor</h2>
+        <ol className="steps"><li><span>1</span> Entre na busca</li><li><span>2</span> Vote nos capitães no Discord</li><li><span>3</span> Acompanhe o veto e conecte</li></ol>
+      </section>
+      <section className="panel side-panel"><h2>Mapas do {mode}</h2><ul className="map-list">{maps.map(map => <li key={map}>{map}</li>)}</ul></section>
+    </aside>
+  </div>
+}
+
+function Ranking({ mode, setMode, resource }) {
+  const { data, error, retry } = resource
+  return <section className="panel data-panel">
+    <div className="panel-header"><div><h2>Classificação {mode}</h2><p>O mesmo rating que aparece no Discord.</p></div></div>
+    <ModeSelector value={mode} onChange={setMode} />
+    {error && <Feedback error retry={retry}>{error}</Feedback>}
+    {!data && !error && <Feedback>Carregando ranking…</Feedback>}
+    {data && (data.players.length ? <div className="table-wrap" tabIndex={0} role="region" aria-label="Tabela de classificação"><table><thead><tr><th>#</th><th>Jogador</th><th>Rating</th><th>V</th><th>D</th></tr></thead><tbody>
+      {data.players.map((player, index) => <tr key={player.id}><td>{index + 1}</td><td>{player.name}</td><td className="rating">{number.format(player.elo)}</td><td>{player.wins}</td><td>{player.losses}</td></tr>)}
+    </tbody></table></div> : <Empty title="Ainda sem classificação"><p>O ranking começa com 1.000 pontos por jogador. Os nomes aparecem após as primeiras partidas concluídas.</p></Empty>)}
+  </section>
+}
+
+function AccountPage({ page, user, session, profile, mode, setMode }) {
+  if (session.error) return <Feedback error retry={session.retry}>{session.error}</Feedback>
+  if (!session.data) return <Feedback>Carregando sessão…</Feedback>
+  if (!user) return <section className="panel"><Empty title="Conecte sua conta"><p>Use o Discord para ver seu rating e histórico de partidas.</p><Login /></Empty></section>
+  const { data, error, retry } = profile
+  if (error && !data) return <Feedback error retry={retry}>{error}</Feedback>
+  if (!data) return <Feedback>Carregando seus dados…</Feedback>
+  const matches = data.matches.filter(match => match.mode === modes[mode])
+  return <section className="panel data-panel">
+    {error && <Feedback error retry={retry}>{error}</Feedback>}
+    {page === 'perfil' ? <>
+      <div className="profile-header"><Avatar user={user} /><div><h2>{user.globalName || user.username}</h2><p>Conta conectada pelo Discord</p></div></div>
+      <div className="rating-cards">{Object.entries(modes).map(([label, value]) => {
+        const score = data.ratings[value]
+        return <article key={label}><span>{label}</span><strong>{number.format(score?.elo ?? 1000)}</strong><small>{outcome(score?.wins ?? 0, 'vitória', 'vitórias')} · {outcome(score?.losses ?? 0, 'derrota', 'derrotas')}</small></article>
+      })}</div>
+      <a className="button secondary profile-link" href="#partidas">Ver histórico de partidas →</a>
+    </> : <>
+      <div className="panel-header"><div><h2>Seu histórico</h2><p>Resultados registrados na liga.</p></div></div>
+      <ModeSelector value={mode} onChange={setMode} />
+      {matches.length ? <div className="table-wrap" tabIndex={0} role="region" aria-label="Tabela de partidas"><table><thead><tr><th>Resultado</th><th>Mapa</th><th>Placar</th></tr></thead><tbody>
+        {matches.map(match => <tr key={match.number}><td className={match.won ? 'rating' : ''}>{match.won ? 'Vitória' : 'Derrota'}</td><td>{match.map ?? '—'}</td><td>{match.score ?? '—'}</td></tr>)}
+      </tbody></table></div> : <Empty title={`Sem partidas no ${mode}`}><p>As partidas concluídas neste modo aparecem aqui.</p><a className="button secondary" href="#lobby">Ir para a fila →</a></Empty>}
+    </>}
+  </section>
+}
+
+export default function App() {
+  const [page, setPage] = useState(readPage)
+  const [mode, setMode] = useState('5v5')
+  const [revision, setRevision] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState(null)
+  const actionLock = useRef(false)
+  const session = useResource('/api/session', 0, revision)
+  const user = session.data?.user
+  const state = useResource(page === 'lobby' || page === 'ranking' ? `/api/state?mode=${modes[mode]}` : null, 15000, revision)
+  const profile = useResource(user && (page === 'perfil' || page === 'partidas') ? '/api/profile' : null, 30000, revision)
+  const [authNotice] = useState(() => new URLSearchParams(location.search).get('auth'))
+
+  useEffect(() => {
+    function navigate() { setPage(readPage()); setNotice(null) }
+    window.addEventListener('hashchange', navigate)
+    return () => window.removeEventListener('hashchange', navigate)
+  }, [])
+
+  async function queueAction(action) {
+    if (actionLock.current) return
+    actionLock.current = true
+    setBusy(true)
+    setNotice(null)
+    try {
+      const result = await api('/api/queue', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: modes[mode], action }),
+      })
+      if (state.data) state.setData({ ...state.data, queue: { ...state.data.queue,
+        count: result.count, position: result.position, players: result.players } })
+      setNotice({ mode, text: result.match ? `Partida #${result.match} encontrada. Acompanhe no Discord.`
+        : action === 'pull' ? `Você entrou na busca ${mode}.` : `Você saiu da busca ${mode}.` })
+    } catch (error) {
+      setNotice({ mode, error: true, text: error.message })
+    } finally {
+      setRevision(value => value + 1)
+      setBusy(false)
+      actionLock.current = false
+    }
+  }
+
+  async function logout() {
+    if (actionLock.current) return
+    actionLock.current = true
+    setBusy(true)
+    try { await api('/api/logout', { method: 'POST' }); location.assign('/') }
+    catch (error) { setNotice({ error: true, text: error.message }); setBusy(false); actionLock.current = false }
+  }
+
+  return <>
+    <a className="skip" href="#main-content" onClick={event => {
+      event.preventDefault()
+      document.getElementById('main-content').focus()
+    }}>Ir para o conteúdo</a>
+    <header className="site-header"><div className="shell header-inner">
+      <a className="brand" href="#lobby"><span className="brand-mark" aria-hidden="true">BR</span><span>BR <em>hvh</em></span></a>
+      <nav aria-label="Navegação principal">{Object.entries(pages).map(([id, name]) => <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>{name}</a>)}</nav>
+      <div className="account">
+        {user ? <><a href="#perfil" className="account-link"><Avatar user={user} /><span>{user.globalName || user.username}</span></a><button className="button quiet" disabled={busy} onClick={logout}>Sair</button></> : session.data && <a className="button secondary header-login" href="/auth/discord">Entrar com Discord</a>}
+      </div>
+    </div></header>
+    <main className="shell main-content" id="main-content" tabIndex={-1}>
+      <div className={`page-heading ${page === 'lobby' ? 'lobby-heading' : ''}`}>
+        <div><p>{page === 'lobby' ? 'COUNTER-STRIKE 2 · BRASIL' : 'BR HVH'}</p><h1>{page === 'lobby' ? 'Lobby competitivo' : pages[page]}</h1></div>
+      </div>
+      {authNotice && !user && <Feedback error>{authNotice === 'expired' ? 'O login expirou. Entre com Discord de novo.' : 'O login não foi concluído. Tente entrar com Discord novamente.'}</Feedback>}
+      {notice && !notice.mode && <Feedback error={notice.error}>{notice.text}</Feedback>}
+      {page === 'lobby' && <Lobby mode={mode} setMode={setMode} resource={state} session={session} onQueue={queueAction} busy={busy} notice={notice?.mode === mode ? notice : null} />}
+      {page === 'ranking' && <Ranking mode={mode} setMode={setMode} resource={state} />}
+      {(page === 'perfil' || page === 'partidas') && <AccountPage page={page} user={user} session={session} profile={profile} mode={mode} setMode={setMode} />}
+    </main>
+    <footer className="shell footer"><span>BR hvh</span><a href="https://commons.wikimedia.org/wiki/File:P%C3%B4r-do-Sol_em_Santo_Antonio_de_Lisboa_-_Santa_Catarina_-_Brasil.jpg" target="_blank" rel="noreferrer">Florianópolis · Foto HelenCampos</a><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></footer>
+  </>
 }

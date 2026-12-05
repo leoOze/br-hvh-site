@@ -25,7 +25,7 @@ A prioridade atual é a [fila permanente 1v1, 2v2 e 5v5](PROXIMA-ENTREGA.md). Es
 
 ### Frontend atualizado
 
-A marca BR hvh e o verde brasileiro predominante foram aplicados. A foto licenciada de Santo Antônio de Lisboa, Florianópolis, está incluída com atribuição no rodapé. O site foi publicado na Cloudflare. As rotas públicas de fila e ranking responderam com dados do bot em 2v2 e 5v5. A entrada pelo site depende do login Discord e de um SteamID64 selecionado. Falta confirmar a autorização OAuth com uma conta real.
+A foto licenciada de Santo Antônio de Lisboa, Florianópolis, está incluída com atribuição no rodapé. O site está publicado na Cloudflare e a fila consulta o bot em 2v2 e 5v5. A entrada pelo site depende do login Discord e de um SteamID64 selecionado. A [arquitetura da interface](UX.md) descreve a navegação, os estados da fila e a validação do redesenho.
 
 ### Comunidade futura
 
