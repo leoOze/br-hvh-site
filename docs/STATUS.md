@@ -10,7 +10,7 @@ BR hvh é um projeto aberto de partidas competitivas com Discord, site e servido
 - Site aberto para consulta; Discord como única autenticação prevista para participar.
 - Contas Steam alternativas permitidas. O bot já possui vínculo múltiplo; limite futuro de até 30 e apresentação undercover ainda precisam ser fechados/implementados.
 - Nova liga sem importar ranking ou histórico de jogadores. Não apagar banco de produção; criar implantação/temporada nova. Rating numérico inicial ainda pode ser ajustado; o código atual do bot usa base 1000.
-- Site e Discord devem compartilhar a mesma autoridade de fila e resultado. A integração web ainda não existe.
+- Site e Discord compartilham a fila e o ranking da nova liga no bot.
 - Um servidor CS2 atende uma partida por vez. Próxima fila pode reunir jogadores enquanto aguarda.
 - Torneios brasileiros 2v2 entram depois do fluxo completo validado; não estão implementados.
 - Hospedagem pretendida: frontend e backend na Cloudflare gratuita dentro das franquias, CS2 separado. Estimativa inicial de cerca de 20 usuários; orçamento máximo para o site de R$20/mês. Domínio próprio não incluído.
@@ -25,7 +25,7 @@ A prioridade atual é a [fila permanente 1v1, 2v2 e 5v5](PROXIMA-ENTREGA.md). Es
 
 ### Frontend atualizado
 
-A marca BR hvh e o verde brasileiro predominante foram aplicados. O seletor React alterna entre 2v2 e 5v5, atualizando pool de mapas e quantidade de jogadores. A foto licenciada de Santo Antônio de Lisboa, Florianópolis, está incluída com atribuição no rodapé. A seleção é local; não cria partida real. Login, fila compartilhada e ranking continuam sem integração web.
+A marca BR hvh e o verde brasileiro predominante foram aplicados. A foto licenciada de Santo Antônio de Lisboa, Florianópolis, está incluída com atribuição no rodapé. O site foi publicado na Cloudflare. As rotas públicas de fila e ranking responderam com dados do bot em 2v2 e 5v5. A entrada pelo site depende do login Discord e de um SteamID64 selecionado. Falta confirmar a autorização OAuth com uma conta real.
 
 ### Comunidade futura
 
@@ -35,7 +35,7 @@ Após validar a fila permanente nos três modos, apresentar ranking e histórico
 
 ## Limites da publicação
 
-Código público não significa serviço novo instalado. Nenhum deploy de produção nem alteração no servidor foi realizado para publicar estes repositórios. Não há banco de jogadores, ranking, IDs reais de canais, tokens, senhas ou jogo CS2 incluídos. Verificar README específico para o que já foi testado.
+Os repositórios públicos ficam separados da implantação e dos dados de produção. Consulte o README para configurar uma instalação própria.
 
 ## Roadmap adicional
 

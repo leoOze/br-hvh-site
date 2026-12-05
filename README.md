@@ -12,22 +12,34 @@ O servidor local informa o endereço para abrir no navegador. O build fica em di
 
 ## Implementado
 
-Interface BR hvh em verde, seletor local 2v2/5v5, navegação para ranking/partidas/perfil, pool por modo para veto, foto licenciada de Florianópolis e opção undercover. Estados ainda sem integração apresentam aviso ou tela vazia; não há jogadores ou resultados fictícios apresentados como reais.
+- Login Discord via OAuth2 Authorization Code com PKCE e sessão assinada no Worker.
+- Fila 2v2/5v5 compartilhada com os painéis do bot: lista pública de busca, entrada por **Puxar** e saída.
+- Formação de partida pela rotina existente quando os jogadores suficientes estão na fila e o servidor está disponível.
+- Ranking BR hvh novo separado dos ratings antigos, iniciado em 1000; histórico e resultados vêm do estado autoritativo do bot.
+- Perfil pessoal, estado do servidor e telas de lobby, ranking e partidas.
 
-## Em desenvolvimento
+Para buscar, cada pessoa precisa entrar com Discord e vincular/selecionar seu SteamID64 pelo comando `/steam` no servidor. A conta do site usa o nome de exibição do Discord. O veto e os capitães continuam acontecendo no Discord após a formação.
 
-A identidade BR hvh e os modos locais 2v2/5v5 foram aplicados. Login Discord, fila compartilhada, veto multiplayer, ranking real e torneios ainda não estão integrados ao frontend. Fórum e clãs permanecem no planejamento.
+## Próximas etapas
 
-## Hospedagem
+Torneios, fórum, clãs e temporadas permanecem no planejamento. A implantação do site não implica que esses recursos estejam prontos.
 
-wrangler.jsonc prepara o build estático para Cloudflare Workers Free. Após configurar sua conta e escolher o nome da implantação:
+## Cloudflare
+
+O `wrangler.jsonc` publica o React estático e a API no mesmo Worker. Configure os segredos `SESSION_SECRET` e `SITE_API_TOKEN` no Worker do site e o mesmo `SITE_API_TOKEN` no Worker do bot. `SESSION_SECRET` deve ser aleatório e privado; não use valores `VITE_*` para segredos. O bot já publica a rota privada `/site-api`.
+
+Cadastre como redirect URI do aplicativo Discord:
+
+`https://premiere-queue-br.skyzinlegit.workers.dev/auth/callback`
+
+Para publicar:
 
 ```sh
 npm run build
 npx wrangler deploy
 ```
 
-Não existe deploy automático de produção. O site e o bot podem usar Cloudflare, mas a API web autenticada ainda precisa ser implementada. Não colocar tokens do bot, segredo da ponte ou credenciais administrativas em variáveis públicas VITE_.
+O plano e as cotas aplicáveis dependem da conta Cloudflare. Não colocar tokens do bot, segredo da ponte ou credenciais administrativas em variáveis públicas `VITE_*`.
 
 Leia [arquitetura](docs/ARCHITECTURE.md), [produto](docs/PROJETO.md), [conceito](docs/CONCEITO-PARCIAL.md) e [estado](docs/STATUS.md).
 

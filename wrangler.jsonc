@@ -1,8 +1,19 @@
 {
   "name": "premiere-queue-br",
   "compatibility_date": "2026-12-05",
+  "main": "src/worker.js",
+  "workers_dev": true,
+  "preview_urls": false,
+  "services": [{ "binding": "BOT_SERVICE", "service": "premiere-discord-bot" }],
+  "vars": {
+    "DISCORD_OAUTH_CLIENT_ID": "1571232408047456358",
+    "SITE_ORIGIN": "https://premiere-queue-br.skyzinlegit.workers.dev",
+    "BOT_API_URL": "https://premiere-discord-bot.skyzinlegit.workers.dev"
+  },
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/auth/*", "/api/*"]
   }
 }
