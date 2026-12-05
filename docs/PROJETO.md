@@ -20,4 +20,8 @@ Regras competitivas precisam estar públicas. Avaliar limites de requisições, 
 
 ## Escopo futuro
 
+### Clãs e competição entre comunidades
+
+Planejar cadastro de clãs e campeonatos entre clãs, como evolução posterior ao fluxo de partidas e torneios iniciais. Pedido registrado pelo usuário durante a conversa de 5 de dezembro de 2026. Não implementar nesta etapa. Regras de liderança, convite de membros, escalação, substituição, identidade visual e ranking de clãs ainda não foram definidas; não presumir comportamento.
+
 Torneios brasileiros, começando com copa 2v2 pequena: inscrição de dupla, convite, presença, chaveamento, veto e avanço por resultado. Datas, formatos, prêmio e ausências ainda a definir. Nada disso está implementado neste frontend.
