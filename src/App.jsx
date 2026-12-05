@@ -12,7 +12,7 @@ const readPage = () => Object.hasOwn(pages, location.hash.slice(1)) ? location.h
 async function api(path, options) {
   const response = await fetch(path, { cache: 'no-store', ...options })
   const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.error || 'Não foi possível carregar os dados.')
+  if (!response.ok) throw Object.assign(new Error(data.error || 'Não foi possível carregar os dados.'), { status: response.status })
   return data
 }
 
@@ -28,7 +28,10 @@ function useResource(path, interval, revision) {
         const data = await api(path, { signal: controller.signal })
         if (!controller.signal.aborted) setResult({ path, data, receivedAt: Date.now() })
       } catch (error) {
-        if (!controller.signal.aborted) setResult(current => ({ path, data: current?.path === path ? current.data : null, error: error.message }))
+        if (!controller.signal.aborted) setResult(current => ({ path,
+          data: ![401, 403].includes(error.status) && current?.path === path ? current.data : null,
+          error: error.message,
+        }))
       } finally {
         if (interval && !controller.signal.aborted) timer = setTimeout(load, interval)
       }
@@ -60,6 +63,22 @@ function Feedback({ children, error = false, retry }) {
 
 function Empty({ title, children }) {
   return <div className="empty-state"><h2>{title}</h2>{children}</div>
+}
+
+function AccessGate({ session }) {
+  if (session.error) return <Feedback error retry={session.retry}>{session.error}</Feedback>
+  if (!session.data) return <Feedback>Verificando acesso…</Feedback>
+  return <section className="panel access-panel">
+    <Empty title={session.data.user ? 'Entre no servidor do BR hvh' : 'Acesso para membros do BR hvh'}>
+      <p>{session.data.user
+        ? 'Aceite o convite com a mesma conta que você conectou ao site. Depois, confirme seu acesso aqui.'
+        : 'Entre no servidor do Discord e conecte sua conta para abrir o lobby, o ranking e o perfil.'}</p>
+      <div className="access-actions">
+        <a className={`button ${session.data.user ? 'primary' : 'secondary'}`} href="https://discord.gg/96DN6f8nee" target="_blank" rel="noreferrer">Entrar no servidor ↗</a>
+        {session.data.user ? <button className="button secondary" onClick={session.retry}>Já entrei · verificar acesso</button> : <Login />}
+      </div>
+    </Empty>
+  </section>
 }
 
 function outcome(count, singular, plural) {
@@ -174,10 +193,11 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState(null)
   const actionLock = useRef(false)
-  const session = useResource('/api/session', 0, revision)
+  const session = useResource('/api/session', 15000, revision)
   const user = session.data?.user
-  const state = useResource(page === 'lobby' || page === 'ranking' ? `/api/state?mode=${modes[mode]}` : null, 15000, revision)
-  const profile = useResource(user && (page === 'perfil' || page === 'partidas') ? '/api/profile' : null, 30000, revision)
+  const allowed = session.data?.member && !session.error
+  const state = useResource(allowed && (page === 'lobby' || page === 'ranking') ? `/api/state?mode=${modes[mode]}` : null, 15000, revision)
+  const profile = useResource(allowed && (page === 'perfil' || page === 'partidas') ? '/api/profile' : null, 30000, revision)
   const [authNotice] = useState(() => new URLSearchParams(location.search).get('auth'))
 
   useEffect(() => {
@@ -224,20 +244,22 @@ export default function App() {
     }}>Ir para o conteúdo</a>
     <header className="site-header"><div className="shell header-inner">
       <a className="brand" href="#lobby"><span className="brand-mark" aria-hidden="true">BR</span><span>BR <em>hvh</em></span></a>
-      <nav aria-label="Navegação principal">{Object.entries(pages).map(([id, name]) => <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>{name}</a>)}</nav>
+      {allowed && <nav aria-label="Navegação principal">{Object.entries(pages).map(([id, name]) => <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>{name}</a>)}</nav>}
       <div className="account">
         {user ? <><a href="#perfil" className="account-link"><Avatar user={user} /><span>{user.globalName || user.username}</span></a><button className="button quiet" disabled={busy} onClick={logout}>Sair</button></> : session.data && <a className="button secondary header-login" href="/auth/discord">Entrar com Discord</a>}
       </div>
     </div></header>
     <main className="shell main-content" id="main-content" tabIndex={-1}>
-      <div className={`page-heading ${page === 'lobby' ? 'lobby-heading' : ''}`}>
-        <div><p>{page === 'lobby' ? 'COUNTER-STRIKE 2 · BRASIL' : 'BR HVH'}</p><h1>{page === 'lobby' ? 'Lobby competitivo' : pages[page]}</h1></div>
+      <div className={`page-heading ${!allowed || page === 'lobby' ? 'lobby-heading' : ''}`}>
+        <div><p>{!allowed || page === 'lobby' ? 'COUNTER-STRIKE 2 · BRASIL' : 'BR HVH'}</p><h1>{!allowed ? 'BR hvh' : page === 'lobby' ? 'Lobby competitivo' : pages[page]}</h1></div>
       </div>
       {authNotice && !user && <Feedback error>{authNotice === 'expired' ? 'O login expirou. Entre com Discord de novo.' : 'O login não foi concluído. Tente entrar com Discord novamente.'}</Feedback>}
       {notice && !notice.mode && <Feedback error={notice.error}>{notice.text}</Feedback>}
-      {page === 'lobby' && <Lobby mode={mode} setMode={setMode} resource={state} session={session} onQueue={queueAction} busy={busy} notice={notice?.mode === mode ? notice : null} />}
-      {page === 'ranking' && <Ranking mode={mode} setMode={setMode} resource={state} />}
-      {(page === 'perfil' || page === 'partidas') && <AccountPage page={page} user={user} session={session} profile={profile} mode={mode} setMode={setMode} />}
+      {!allowed ? <AccessGate session={session} /> : <>
+        {page === 'lobby' && <Lobby mode={mode} setMode={setMode} resource={state} session={session} onQueue={queueAction} busy={busy} notice={notice?.mode === mode ? notice : null} />}
+        {page === 'ranking' && <Ranking mode={mode} setMode={setMode} resource={state} />}
+        {(page === 'perfil' || page === 'partidas') && <AccountPage page={page} user={user} session={session} profile={profile} mode={mode} setMode={setMode} />}
+      </>}
     </main>
     <footer className="shell footer"><span>BR hvh</span><a href="https://commons.wikimedia.org/wiki/File:P%C3%B4r-do-Sol_em_Santo_Antonio_de_Lisboa_-_Santa_Catarina_-_Brasil.jpg" target="_blank" rel="noreferrer">Florianópolis · Foto HelenCampos</a><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></footer>
   </>

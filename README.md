@@ -18,7 +18,7 @@ O servidor local informa o endereço para abrir no navegador. O build fica em di
 - Ranking BR hvh novo separado dos ratings antigos, iniciado em 1000; histórico e resultados vêm do estado autoritativo do bot.
 - Perfil pessoal, estado do servidor e telas de lobby, ranking e partidas.
 
-Para buscar, cada pessoa precisa entrar com Discord e vincular/selecionar seu SteamID64 pelo comando `/steam` no servidor. A conta do site usa o nome de exibição do Discord. O veto e os capitães continuam acontecendo no Discord após a formação.
+Para acessar o site, entre com Discord e conclua a entrada no servidor da comunidade. O bot valida a associação no servidor configurado. Para buscar, também é preciso vincular e selecionar seu SteamID64 pelo comando `/steam`. O veto e os capitães continuam no Discord após a formação.
 
 ## Próximas etapas
 

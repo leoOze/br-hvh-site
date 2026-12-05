@@ -7,7 +7,7 @@ BR hvh é um projeto aberto de partidas competitivas com Discord, site e servido
 - Nome: BR hvh, com hvh em minúsculas.
 - Interface inspirada na organização da Sofa League, com identidade própria brasileira: preto, verde predominante, pouco amarelo e imagens de Florianópolis ao pôr do sol.
 - Foco inicial: 2v2 e 5v5. O bot atual também conserva 1v1 e 3v3.
-- Site aberto para consulta; Discord como única autenticação prevista para participar.
+- Lobby, ranking e perfil exigem uma conta Discord que seja membro do servidor do BR hvh.
 - Contas Steam alternativas permitidas. O bot já possui vínculo múltiplo; limite futuro de até 30 e apresentação undercover ainda precisam ser fechados/implementados.
 - Nova liga sem importar ranking ou histórico de jogadores. Não apagar banco de produção; criar implantação/temporada nova. Rating numérico inicial ainda pode ser ajustado; o código atual do bot usa base 1000.
 - Site e Discord compartilham a fila e o ranking da nova liga no bot.

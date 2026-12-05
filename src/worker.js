@@ -159,7 +159,11 @@ async function route(request, env) {
 
   if (url.pathname === "/api/session" && request.method === "GET") {
     const user = await readSession(request, env.SESSION_SECRET);
-    return json({ user: user ? { id: user.id, username: user.username, globalName: user.globalName, avatar: user.avatar } : null });
+    if (!user) return json({ user: null, member: false });
+    const membership = await botRequest(env, { action: "membership", user: user.id });
+    if (!membership.ok && membership.status !== 403) return membership;
+    const { id, username, globalName, avatar } = user;
+    return json({ user: { id, username, globalName, avatar }, member: membership.ok });
   }
 
   if (url.pathname === "/api/logout" && request.method === "POST") {
@@ -167,30 +171,30 @@ async function route(request, env) {
     return json({ ok: true }, 200, { "Set-Cookie": cookie("__Host-brhvh_session", "", 0) });
   }
 
+  const user = url.pathname.startsWith("/api/") ? await readSession(request, env.SESSION_SECRET) : null;
+  if (url.pathname.startsWith("/api/") && !user)
+    return json({ error: "Entre com Discord para acessar." }, 401);
+
   if (url.pathname === "/api/leaderboard" && request.method === "GET") {
     const mode = validMode(url.searchParams.get("mode"));
     if (!mode) return json({ error: "Modo inválido." }, 400);
-    return botRequest(env, { action: "leaderboard", mode });
+    return botRequest(env, { action: "leaderboard", mode, user: user.id });
   }
 
   if (url.pathname === "/api/state" && request.method === "GET") {
     const mode = validMode(url.searchParams.get("mode"));
     if (!mode) return json({ error: "Modo inválido." }, 400);
-    const user = await readSession(request, env.SESSION_SECRET);
-    return botRequest(env, { action: "site-state", mode, user: user?.id ?? null });
+    return botRequest(env, { action: "site-state", mode, user: user.id });
   }
 
   if (url.pathname === "/api/queue" && request.method === "GET") {
     const mode = validMode(url.searchParams.get("mode"));
     if (!mode) return json({ error: "Modo inválido." }, 400);
-    const user = await readSession(request, env.SESSION_SECRET);
-    return botRequest(env, { action: "queue-status", mode, user: user?.id ?? null });
+    return botRequest(env, { action: "queue-status", mode, user: user.id });
   }
 
   if (url.pathname === "/api/queue" && request.method === "POST") {
     if (!sameOrigin(request, env)) return json({ error: "Origem inválida." }, 403);
-    const user = await readSession(request, env.SESSION_SECRET);
-    if (!user) return json({ error: "Entre com o Discord para buscar partida." }, 401);
     const input = await request.json().catch(() => null);
     const mode = validMode(input?.mode);
     if (!mode || !["pull", "leave"].includes(input?.action))
@@ -202,8 +206,6 @@ async function route(request, env) {
   }
 
   if (url.pathname === "/api/profile" && request.method === "GET") {
-    const user = await readSession(request, env.SESSION_SECRET);
-    if (!user) return json({ error: "Entre com o Discord para ver seu perfil." }, 401);
     return botRequest(env, { action: "profile", user: user.id });
   }
 

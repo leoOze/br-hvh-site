@@ -12,6 +12,7 @@ const originalFetch = globalThis.fetch
 let botPayload
 let botAuthorization
 let codeVerifier
+let member = true
 globalThis.fetch = async (input, init = {}) => {
   const url = new URL(input)
   if (url.hostname === 'discord.com' && url.pathname.endsWith('/oauth2/token')) {
@@ -27,6 +28,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.hostname === 'premiere-discord-bot.skyzinlegit.workers.dev' && url.pathname === '/site-api') {
     botAuthorization = init.headers.Authorization
     botPayload = JSON.parse(init.body)
+    if (!member) return Response.json({ code: 'guild_required' }, { status: 403 })
     return Response.json({ mode: 5, players: [], queue: { configured: true, count: 0, players: [], position: 0 } })
   }
   throw new Error(`Unexpected test request: ${url}`)
@@ -82,6 +84,13 @@ try {
   assert.equal(botPayload.change, 'pull')
   assert.equal(botPayload.user, '123456789012345678')
   assert.equal(botPayload.name, 'Sky')
+  member = false
+  const removed = await worker.fetch(new Request(`${env.SITE_ORIGIN}/api/session`, { headers: { Cookie: sessionCookie } }), env)
+  assert.equal((await removed.json()).member, false)
+  for (const path of ['/api/state?mode=5', '/api/leaderboard?mode=5', '/api/queue?mode=5', '/api/profile']) {
+    assert.equal((await worker.fetch(new Request(env.SITE_ORIGIN + path), env)).status, 401)
+    assert.equal((await worker.fetch(new Request(env.SITE_ORIGIN + path, { headers: { Cookie: sessionCookie } }), env)).status, 403)
+  }
   console.log('OAuth Discord com PKCE, sessão assinada, fila autenticada e chamada privada ao bot OK')
 } finally {
   globalThis.fetch = originalFetch

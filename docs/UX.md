@@ -15,7 +15,7 @@ O status do servidor, a explicação do fluxo e os mapas ficam à direita no des
 | Partidas | Histórico pessoal filtrado por modo. |
 | Meu perfil | Nome do Discord, rating por modo e acesso ao histórico. |
 
-A consulta é pública. Para buscar, a pessoa precisa autenticar pelo Discord e ter um SteamID64 selecionado. Carregamento, falha e fila indisponível têm mensagens próprias. Se uma atualização falha, o último dado da fila fica visível com um aviso e as ações aguardam nova consulta. O histórico usa um estado vazio quando o modo ainda não tem resultados.
+A tela de acesso oferece o convite do servidor e o login Discord. O lobby, o ranking e o perfil exigem uma conta que já tenha concluído a entrada no Discord do BR hvh. O bot confirma a associação em cada pedido de dados, e o site permite conferir novamente após aceitar o convite. Um SteamID64 selecionado também é necessário para buscar. Carregamento, falha e fila indisponível têm mensagens próprias.
 
 ## Validação
 
