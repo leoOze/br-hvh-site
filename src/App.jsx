@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import './App.css'
 import ModeSelector from './components/ModeSelector'
-import { gameModes } from './data/modes'
+import { describeMap, gameModes } from './data/modes'
 
 const modes = { '5v5': 5, '2v2': 2 }
 const pages = { lobby: 'Lobby', ranking: 'Ranking', partidas: 'Partidas', perfil: 'Meu perfil' }
-const stages = { vote: 'Votação de capitães', draft: 'Escolha dos times', veto: 'Veto de mapas', assigned: 'Servidor designado', live: 'Em jogo' }
+const stages = { vote: 'Votação de capitães', draft: 'Escolha dos times', veto: 'Veto de mapas', assigned: 'Mapa escolhido', live: 'Em jogo' }
 const number = new Intl.NumberFormat('pt-BR')
 const readPage = () => Object.hasOwn(pages, location.hash.slice(1)) ? location.hash.slice(1) : 'lobby'
 
@@ -85,9 +85,38 @@ function outcome(count, singular, plural) {
   return `${count} ${count === 1 ? singular : plural}`
 }
 
+function Mascot() {
+  return <div className="mascot" role="img" aria-label="BR HvH, mascote dourado">
+    <span className="mascot-br" aria-hidden="true">BR</span>
+    <span className="mascot-letter mascot-left" aria-hidden="true">H</span>
+    <span className="mascot-letter mascot-v" aria-hidden="true">v</span>
+    <span className="mascot-letter mascot-right" aria-hidden="true">H</span>
+    <img src="/images/mascot-gold.png" alt="" width="192" height="224" />
+  </div>
+}
+
+function MapPool({ maps, match, mode }) {
+  const remaining = match?.remainingMaps
+  return <section className="panel side-panel" aria-labelledby="map-pool-title">
+    <h2 id="map-pool-title">Mapas do {mode}</h2>
+    {!maps?.length ? <p className="map-caption">Aguardando a lista do bot.</p> : <>
+      <p className="map-caption">{remaining ? `Vez do Time ${match.vetoTeam === 1 ? 'A' : 'B'} no Discord` : 'Pool de veto do Discord'}</p>
+      <ul className="map-list">{maps.map(id => {
+        const { name, image } = describeMap(id)
+        const banned = remaining && !remaining.includes(id)
+        const picked = match?.map === id
+        return <li key={id} className={banned ? 'map-banned' : picked ? 'map-picked' : ''}>
+          {image && <img src={image} alt="" width="640" height="360" loading="lazy" />}
+          <span>{name}{banned && <small>Vetado</small>}{picked && <small>Escolhido</small>}</span>
+        </li>
+      })}</ul>
+    </>}
+  </section>
+}
+
 function Lobby({ mode, setMode, resource, session, onQueue, busy, notice }) {
   const { data, error, retry } = resource
-  const { players: capacity, maps } = gameModes[mode]
+  const { players: capacity } = gameModes[mode]
   const queue = data?.queue
   const players = queue?.players ?? []
   const position = queue?.position || 0
@@ -120,7 +149,7 @@ function Lobby({ mode, setMode, resource, session, onQueue, busy, notice }) {
       {error && <Feedback error retry={retry}>{data ? 'Mostrando a última fila carregada.' : error}</Feedback>}
       {user && data?.steamLinked === false && !position && <Feedback>Vincule e selecione seu SteamID64 com <code>/steam</code> no Discord para puxar.</Feedback>}
       {position > 0 && !error && <p className="position">Você está em <strong>{position}º</strong> na fila.</p>}
-      {match && <div className="match-callout"><div><b>Partida #{match.number}</b><p>{stages[match.stage] || 'Em preparação'}{match.map ? ` · ${match.map}` : ''}</p></div>{match.url && <a className="button secondary" href={match.url} target="_blank" rel="noreferrer">Abrir no Discord ↗</a>}</div>}
+      {match && <div className="match-callout"><div><b>Partida #{match.number}</b><p>{stages[match.stage] || 'Em preparação'}{match.map ? ` · ${describeMap(match.map).name}` : ''}</p></div>{match.url && <a className="button secondary" href={match.url} target="_blank" rel="noreferrer">Abrir no Discord ↗</a>}</div>}
       {queue?.configured && <>
         <div className="seats-header"><h3>Vagas da próxima partida</h3><span>{Math.min(players.length, capacity)} / {capacity} ocupadas</span></div>
         <ol className="seats">
@@ -141,7 +170,7 @@ function Lobby({ mode, setMode, resource, session, onQueue, busy, notice }) {
       <section className="panel side-panel"><h2>Da fila ao servidor</h2>
         <ol className="steps"><li><span>1</span> Entre na busca</li><li><span>2</span> Vote nos capitães no Discord</li><li><span>3</span> Acompanhe o veto e conecte</li></ol>
       </section>
-      <section className="panel side-panel"><h2>Mapas do {mode}</h2><ul className="map-list">{maps.map(map => <li key={map}>{map}</li>)}</ul></section>
+      <MapPool maps={match?.mapPool ?? data?.mapPool} match={match} mode={mode} />
     </aside>
   </div>
 }
@@ -242,8 +271,9 @@ export default function App() {
       event.preventDefault()
       document.getElementById('main-content').focus()
     }}>Ir para o conteúdo</a>
+    <div className="stadium-background" aria-hidden="true" />
     <header className="site-header"><div className="shell header-inner">
-      <a className="brand" href="#lobby"><span className="brand-mark" aria-hidden="true">BR</span><span>BR <em>hvh</em></span></a>
+      <a className="brand" href="#lobby"><span>BR <em>HvH</em></span></a>
       {allowed && <nav aria-label="Navegação principal">{Object.entries(pages).map(([id, name]) => <a key={id} href={`#${id}`} aria-current={page === id ? 'page' : undefined}>{name}</a>)}</nav>}
       <div className="account">
         {user ? <><a href="#perfil" className="account-link"><Avatar user={user} /><span>{user.globalName || user.username}</span></a><button className="button quiet" disabled={busy} onClick={logout}>Sair</button></> : session.data && <a className="button secondary header-login" href="/auth/discord">Entrar com Discord</a>}
@@ -251,7 +281,8 @@ export default function App() {
     </div></header>
     <main className="shell main-content" id="main-content" tabIndex={-1}>
       <div className={`page-heading ${!allowed || page === 'lobby' ? 'lobby-heading' : ''}`}>
-        <div><p>{!allowed || page === 'lobby' ? 'COUNTER-STRIKE 2 · BRASIL' : 'BR HVH'}</p><h1>{!allowed ? 'BR hvh' : page === 'lobby' ? 'Lobby competitivo' : pages[page]}</h1></div>
+        <div><p>{!allowed || page === 'lobby' ? 'COUNTER-STRIKE 2 · BRASIL' : 'BR HVH'}</p><h1>{!allowed ? 'BR HvH' : page === 'lobby' ? 'Lobby competitivo' : pages[page]}</h1></div>
+        {(!allowed || page === 'lobby') && <Mascot />}
       </div>
       {authNotice && !user && <Feedback error>{authNotice === 'expired' ? 'O login expirou. Entre com Discord de novo.' : 'O login não foi concluído. Tente entrar com Discord novamente.'}</Feedback>}
       {notice && !notice.mode && <Feedback error={notice.error}>{notice.text}</Feedback>}
@@ -261,6 +292,6 @@ export default function App() {
         {(page === 'perfil' || page === 'partidas') && <AccountPage page={page} user={user} session={session} profile={profile} mode={mode} setMode={setMode} />}
       </>}
     </main>
-    <footer className="shell footer"><span>BR hvh</span><a href="https://commons.wikimedia.org/wiki/File:P%C3%B4r-do-Sol_em_Santo_Antonio_de_Lisboa_-_Santa_Catarina_-_Brasil.jpg" target="_blank" rel="noreferrer">Florianópolis · Foto HelenCampos</a><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a></footer>
+    <footer className="shell footer"><span>BR HvH</span><span>Imagens dos mapas · Counter-Strike 2</span></footer>
   </>
 }

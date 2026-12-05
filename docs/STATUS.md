@@ -5,7 +5,7 @@ BR hvh é um projeto aberto de partidas competitivas com Discord, site e servido
 ## Decisões do produto
 
 - Nome: BR hvh, com hvh em minúsculas.
-- Interface inspirada na organização da Sofa League, com identidade própria brasileira: preto, verde predominante, pouco amarelo e imagens de Florianópolis ao pôr do sol.
+- Interface de identidade brasileira com fundo da seleção, fade escuro e mascote dourado.
 - Foco inicial: 2v2 e 5v5. O bot atual também conserva 1v1 e 3v3.
 - Lobby, ranking e perfil exigem uma conta Discord que seja membro do servidor do BR hvh.
 - Contas Steam alternativas permitidas. O bot já possui vínculo múltiplo; limite futuro de até 30 e apresentação undercover ainda precisam ser fechados/implementados.
@@ -25,7 +25,7 @@ A prioridade atual é a [fila permanente 1v1, 2v2 e 5v5](PROXIMA-ENTREGA.md). Es
 
 ### Frontend atualizado
 
-A foto licenciada de Santo Antônio de Lisboa, Florianópolis, está incluída com atribuição no rodapé. O site está publicado na Cloudflare e a fila consulta o bot em 2v2 e 5v5. A entrada pelo site depende do login Discord e de um SteamID64 selecionado. A [arquitetura da interface](UX.md) descreve a navegação, os estados da fila e a validação do redesenho.
+O site usa a foto da seleção e o mascote dourado como identidade visual. A fila consulta o bot em 2v2 e 5v5. O site recebe do bot o mesmo pool usado para iniciar o veto, e exibe os mapas restantes e o mapa final de uma partida. A [arquitetura da interface](UX.md) descreve a navegação e os estados da fila.
 
 ### Comunidade futura
 

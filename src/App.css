@@ -4,12 +4,24 @@
   --radius:14px;
 }
 body { min-width:0; background:radial-gradient(ellipse at 76% 0%, #15291e 0%, var(--bg) 50%) fixed; color:var(--ink); }
+#root { isolation:isolate; }
+.stadium-background { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+.stadium-background::before {
+  content:""; position:absolute; inset:0;
+  background:url('/images/brasil-campeao.png') left 20% / auto 100vh no-repeat,
+    url('/images/brasil-campeao.png') right 23% / auto 100vh no-repeat;
+  opacity:.56; filter:saturate(.78) contrast(1.12);
+  mask-image:linear-gradient(to right,#000,transparent 39%,transparent 67%,#000);
+}
+.stadium-background::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg,transparent 12%,#0b100f28 42%,var(--bg) 98%);
+}
 .shell { width:min(100% - 48px, 1200px); margin-inline:auto; }
 .site-header { background:#0b100ff2; border-bottom:1px solid var(--edge); }
 .header-inner { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:36px; min-height:72px; }
 .brand { display:flex; align-items:center; gap:10px; white-space:nowrap; font-size:1.2rem; font-weight:850; letter-spacing:-.04em; }
 .brand em { font-style:normal; color:var(--accent); }
-.brand-mark { display:grid; place-items:center; background:var(--accent); color:var(--dark); width:34px; height:34px; border-radius:8px; font:900 .8rem Inter, sans-serif; letter-spacing:-.04em; }
 nav { display:flex; align-items:center; gap:6px; }
 nav a { color:var(--muted); font-size:.88rem; font-weight:650; padding:10px 12px; border-radius:8px; white-space:nowrap; }
 nav a:hover, nav a[aria-current] { background:#1b2822; color:var(--ink); }
@@ -33,7 +45,27 @@ button:disabled { opacity:.55; cursor:default; }
 .skip:focus { transform:none; }
 .main-content { padding:28px 0 36px; min-height:72vh; }
 .page-heading { display:flex; align-items:end; min-height:112px; margin-bottom:18px; padding:18px 0; }
-.lobby-heading { min-height:164px; padding:24px; border:1px solid #344740; border-radius:var(--radius); background:linear-gradient(90deg,#0a1711 0%,#0a1711e8 24%,#0a171179 66%,#0a171124),url('/images/florianopolis-sunset.jpg') center 53%/cover; }
+.lobby-heading {
+  min-height:200px; padding:24px clamp(16px,4vw,42px); position:relative; align-items:center;
+  justify-content:space-between; gap:8px; border:1px solid #415440; border-radius:var(--radius);
+  background:radial-gradient(ellipse at 77% 108%,#44532b70,transparent 50%),linear-gradient(115deg,#0b1913,#10291f95);
+}
+.mascot { position:relative; flex:none; isolation:isolate; width:208px; height:176px; margin:-15px 6% -8px 0; perspective:500px; }
+.mascot img {
+  position:absolute; z-index:2; left:20%; bottom:12%; width:60%; height:89%; object-fit:contain;
+  filter:drop-shadow(1px 3px 8px #eed44736); transform-origin:50% 89%;
+  animation:mascot-pivot 4s ease-in-out infinite alternate;
+}
+.mascot-br,.mascot-letter { position:absolute; text-align:center; font:1000 62px/.85 Impact,'Arial Black',sans-serif; color:#a0e78a; text-shadow:0 2px #1e603b,0 4px #101910; }
+.mascot-br { z-index:1; top:8%; left:5%; color:#c9e1a3; font-size:31px; }
+.mascot-left { bottom:8%; left:10%; z-index:3; }
+.mascot-right { bottom:8%; right:9%; z-index:3; }
+.mascot-v { width:100%; bottom:2%; left:0; z-index:1; font-size:36px; color:#efd45b; }
+@keyframes mascot-pivot {
+  from { transform:rotateY(-18deg) rotateZ(-4deg); }
+  to { transform:rotateY(21deg) rotateZ(4deg); }
+}
+@media(prefers-reduced-motion:reduce) { .mascot img { animation:none; } }
 .page-heading p { color:var(--accent); letter-spacing:.13em; font-size:.69rem; font-weight:800; margin:0 0 8px; }
 h1 { margin:0; font-size:clamp(2rem,5vw,3.45rem); line-height:1.04; letter-spacing:-.062em; }
 h2,h3,p { margin:0; }
@@ -89,8 +121,15 @@ h3 { font-size:.92rem; }
 .steps { display:grid; gap:7px; }
 .steps li { display:flex; align-items:center; gap:8px; }
 .steps span { display:grid; place-items:center; background:#203326; color:var(--accent); width:19px; height:19px; border-radius:5px; flex:none; font-size:.68rem; }
-.map-list { display:flex; flex-wrap:wrap; gap:5px; }
-.map-list li { border:1px solid var(--edge); background:var(--inset); padding:5px 7px; border-radius:5px; }
+.map-caption { margin-top:4px; color:var(--muted); font-size:.76rem; }
+.map-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.map-list li { position:relative; min-height:66px; aspect-ratio:1.85; overflow:hidden; display:flex; align-items:end; border:1px solid var(--edge); background:var(--inset); border-radius:7px; }
+.map-list img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.map-list li>span { position:relative; display:flex; justify-content:space-between; flex-wrap:wrap; width:100%; gap:3px; padding:16px 7px 6px; background:linear-gradient(transparent,#080f0eed 63%); color:#fff; font-weight:750; }
+.map-list small { font-size:.65rem; }
+.map-list .map-banned img { filter:grayscale(1) brightness(.55); }
+.map-list .map-picked { border-color:var(--accent); }
+.map-list .map-picked small { color:var(--accent); }
 .feedback { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#d7ebda; font-size:.84rem; background:#1c3024; border:1px solid #42624c; padding:9px 12px; border-radius:8px; margin:9px 0; }
 .feedback-error { background:#311f1c; border-color:#775043; color:#ffdfd4; }
 .feedback .button { flex:none; min-height:34px; }
@@ -118,7 +157,11 @@ th { font-size:.72rem; color:var(--muted); }
   nav a { padding:9px 7px; font-size:.79rem; }
   .main-content { padding-top:14px; }
   .page-heading { min-height:78px; margin-bottom:12px; }
-  .lobby-heading { min-height:106px; padding:15px; }
+  .lobby-heading { min-height:128px; padding:13px; }
+  .mascot { width:110px; height:102px; margin:0; }
+  .mascot-letter { font-size:35px; }
+  .mascot-br,.mascot-v { font-size:21px; }
+  .stadium-background::before { opacity:.29; background-size:auto 76vh; }
   .lobby-layout { grid-template-columns:1fr; gap:12px; }
   .queue-panel,.data-panel { padding:13px; }
   .status-chip { font-size:.64rem; padding:5px 7px; }

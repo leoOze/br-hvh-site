@@ -51,4 +51,4 @@ Leia [arquitetura](docs/ARCHITECTURE.md), [produto](docs/PROJETO.md), [conceito]
 
 ## Imagem
 
-Fotografia de HelenCampos, CC BY-SA 4.0. Fonte, licença e forma de exibição em [atribuição](public/images/ATTRIBUTION.md). A licença da imagem é independente da licença MIT do código.
+A foto do título do Brasil e a referência do mascote foram fornecidas pelo mantenedor. O mascote dourado é um recorte refeito a partir dessa referência. As miniaturas dos mapas vêm das telas de seleção do Counter-Strike 2 e pertencem aos respectivos titulares. A licença MIT cobre o código do projeto.
